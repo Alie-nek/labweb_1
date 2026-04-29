@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <h1 class="mt-4">{{ post.title }}</h1>
+        
+        <p class="lead">
+            Автор: {{ post.author }}
+        </p>
+        <hr>
+        <p class="text-muted">
+            Опубликовано {{ post.date.strftime('%d.%m.%Y') }}
+        </p>
+        <hr>
+        
+        <div class="text-center my-4">
+            <img class="img-fluid rounded" 
+                 src="{{ url_for('static', filename='images/' + post.image_id) }}" 
+                 alt="Изображение поста"
+                 style="max-height: 500px; width: auto;">
+        </div>
+        
+        <div class="post-content mt-4" style="white-space: pre-wrap; line-height: 1.8; font-size: 1.1rem;">
+            {{ post.text }}
+        </div>
+        
+        <hr class="my-5">
+        
+        <section class="comment-section">
+            <h3 class="mb-4">Оставьте комментарий</h3>
+            
+            <form method="POST" action="{{ url_for('post', index=request.view_args.get('index', 0)) }}" class="mb-5">
+                <div class="mb-3">
+                    <textarea name="comment" class="form-control" rows="4" 
+                              placeholder="Напишите ваш комментарий..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Отправить</button>
+            </form>
+            
+            <h3 class="mb-4">Комментарии ({{ post.comments|length }})</h3>
+            
+            <div class="comments-list">
+                {% for comment in post.comments %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ comment.author }}</h5>
+                        <p class="card-text">{{ comment.text }}</p>
+                        
+                        {% if comment.replies %}
+                        <div class="replies mt-3 ms-4">
+                            <h6 class="text-muted mb-2">Ответы:</h6>
+                            {% for reply in comment.replies %}
+                            <div class="card mb-2 border-secondary">
+                                <div class="card-body py-2">
+                                    <h6 class="card-subtitle mb-2 text-muted">{{ reply.author }}</h6>
+                                    <p class="card-text mb-0">{{ reply.text }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .post-content {
+        text-align: justify;
+    }
+    
+    .comment-section {
+        margin-top: 3rem;
+    }
+    
+    .replies {
+        border-left: 3px solid #6c757d;
+        padding-left: 1rem;
+    }
+    
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .card-title {
+        color: #007bff;
+        font-weight: 600;
+    }
+    
+    .card-subtitle {
+        font-size: 0.9rem;
+    }
+    
+    textarea.form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+    
+    .text-muted {
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
